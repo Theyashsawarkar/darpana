@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Jyoti's card shows the mandala** (Home): the bar's diya ringed by petals (none lit, two rings, three), the same drawing as ekatva's phone tile (`assets/jyoti/mandala-*.svg`, from ekatva's `scripts/jyoti-art.mjs`). The card's tint, label and chosen level take the diya's colours, sky and kesari (`@jyoti-akhanda`, `@jyoti-nanda`).
 - **Jyoti's flame** (Home): the flame alone, in three layers with flying sparks: at dusk for Śānta (its colour drained to lilacs), blue for Akhaṇḍa, bright red for Nandādīpa. Vectors, drawn at the size shown, so it's sharp; the same flame as ekatva's phone app (`assets/jyoti/`, written by ekatva's `scripts/jyoti-art.mjs`). The card's soft glow became a flat tint.
 - The demo service takes Jyoti's level from `DEMO_JYOTI` (off, on, high), for screenshots.
 - **From anywhere**, on Devices: whether phones can reach this laptop from any network through ekatva's tunnel, coloured by what it means (green Open, yellow Opening, red Off when `cloudflared` isn't installed), with the tunnel's address. Needs ekatva's `admin.link.watch`.

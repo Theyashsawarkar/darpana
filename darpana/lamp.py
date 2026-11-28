@@ -12,7 +12,9 @@ import os
 from gi.repository import Gdk, GLib, Gtk
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILE = {"off": "flame-shanta.svg", "on": "flame-akhanda.svg", "high": "flame-nandadipa.svg"}
+# The mandala (2026-11-28): the bar's diya in rings of petals, ekatva's
+# apps/mobile/scripts/jyoti-art.mjs; the phone's Jyoti tile draws the same.
+FILE = {"off": "mandala-shanta.svg", "on": "mandala-akhanda.svg", "high": "mandala-nandadipa.svg"}
 DRAWING = {}
 for level, name in FILE.items():
     with open(os.path.join(HERE, "assets", "jyoti", name), encoding="utf-8") as f:

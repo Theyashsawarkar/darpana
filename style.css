@@ -2,8 +2,8 @@
    (Vyom's @accent, @green...; varna's vyom.css redefines them), except
    jyoti's two (keeping the laptop awake), ekatva's own on the phone, in
    waybar and here. */
-@define-color jyoti-akhanda #86aee0;
-@define-color jyoti-nanda #e58b52;
+@define-color jyoti-akhanda #8fd6ec; /* the bar's diya: sky (jyoti-diya-sky.svg) */
+@define-color jyoti-nanda #f7b07d; /* the bar's diya: kesari (jyoti-diya-kesari.svg) */
 
 .plugin-darpana .ek { padding: 4px 16px 6px 16px; }
 .plugin-darpana .ek-page { padding-top: 4px; }
@@ -96,7 +96,7 @@
 .plugin-darpana .ek-tile-label { font-size: 12.5px; font-weight: 700; color: @subtext1; }
 /* The flame, the tile's focus (as on the phone): 104 px at the top right. It's
    bright enough on its own, so the card gets a flat tint, never a glow. */
-.plugin-darpana .ek-jyoti-art { margin: 6px 12px 0 0; }
+.plugin-darpana .ek-jyoti-art { margin: 0; }
 .plugin-darpana .ek-jyoti-label { color: #cbbfd8; }
 .plugin-darpana .ek-jyoti.lv-on .ek-jyoti-label { color: @jyoti-akhanda; }
 .plugin-darpana .ek-jyoti.lv-high .ek-jyoti-label { color: @jyoti-nanda; }
