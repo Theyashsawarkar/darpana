@@ -34,6 +34,7 @@ LEADER = [
     B(" gf", "go:files", "Go to the phone's files"),
     B(" gl", "go:log", "Go to the action log"),
     B(" gd", "go:devices", "Go to the paired devices and their permissions"),
+    B(" ga", "go:apps", "Go to the apps that talk through ekatva, and which phones may reach each"),
     B(" yc", "clip:copy", "Copy the phone's clipboard to this laptop's"),
     B(" yp", "clip:send", "Copy this laptop's clipboard to the phone"),
     B(" ap", "pair", "Add a phone (shows the connect code: pairs a new phone, reconnects a paired one, any network)"),

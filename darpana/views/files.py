@@ -127,6 +127,7 @@ class Files(View):
     def build(self):
         self.path = "~"
         self.items = None
+        self.asked = None   # the folder last asked of the phone (None: not yet)
         self.sending = None
         self.picking = False
         self.here = os.path.expanduser("~")
@@ -195,6 +196,8 @@ class Files(View):
     # ------------------------------------------------------------ the phone's
     def load(self):
         p = self.p
+        if p.online():
+            self.asked = self.path
         self.update()
         if not p.online():
             return
@@ -237,6 +240,11 @@ class Files(View):
 
     def update(self):
         p = self.p
+        # Shown before the phone was known to be online: ask once it is.
+        if p.online() and self.items is None and self.asked != self.path and not self.picking \
+                and p.tab == "files":
+            self.load()
+            return
         parts = [x for x in self.path.strip("~/").split("/") if x] if self.path not in ("~", "") else []
         trail = [("The phone", "~")] + [(x, "~/" + "/".join(parts[:i + 1])) for i, x in enumerate(parts)]
         crumbs(self.trail, trail, self.go_to)

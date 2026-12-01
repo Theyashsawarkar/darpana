@@ -20,6 +20,7 @@ G = {
     "shield": "\U000f0483", "clip": "\U000f014c", "undo": "\U000f054c", "check": "\U000f012c",
     "plus": "\U000f0415", "up": "\U000f005d", "bolt": "\U000f0241", "signal": "\U000f08bf",
     "wifi": "\U000f05a9", "back": "\U000f004d", "hangup": "\U000f03f2", "keypad": "\U000f0b9d",
+    "apps": "\U000f003b",
 }
 
 
@@ -113,8 +114,12 @@ def ellipsized(text, *cls, xalign=0, chars=8):
 
 
 def scroller(child, vexpand=True):
+    """A vertical scroll. The scrollbar floats over the content's right edge
+    and widens on hover, so the content keeps a gutter for it: a row's last
+    button (Call back, Undo) is never under the bar."""
     s = Gtk.ScrolledWindow(vexpand=vexpand, hexpand=True)
     s.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+    child.set_margin_end(max(child.get_margin_end(), 14))
     s.set_child(child)
     return s
 

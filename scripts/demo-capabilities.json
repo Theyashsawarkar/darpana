@@ -90,6 +90,12 @@
    "title": "Approve root",
    "detail": "dvarapala and polkit prompts, with your password typed on the phone"
   },
+  "apps": {
+   "side": "laptop",
+   "risk": "medium",
+   "title": "Your laptop apps",
+   "detail": "talk to Vayu apps on the laptop (nāda…), each one only with its own app: grant"
+  },
   "journal": {
    "side": "laptop",
    "risk": "medium",
@@ -156,6 +162,12 @@
    "title": "Send files and links to the phone",
    "detail": "files land in Download/ekatva, links open, text on the clipboard"
   },
+  "phone.apps": {
+   "side": "phone",
+   "risk": "medium",
+   "title": "The phone's apps",
+   "detail": "talk to Vayu apps on the phone (nāda…), each one only with its own app: grant"
+  },
   "phone.journal": {
    "side": "phone",
    "risk": "medium",
@@ -180,6 +192,7 @@
    "terminal",
    "share",
    "root",
+   "apps",
    "journal",
    "phone.status",
    "phone.calls",
@@ -190,6 +203,7 @@
    "phone.appearance",
    "phone.clipboard",
    "phone.share",
+   "phone.apps",
    "phone.journal"
   ],
   "everything-but-root": [
@@ -206,6 +220,7 @@
    "notifications",
    "terminal",
    "share",
+   "apps",
    "journal",
    "phone.status",
    "phone.calls",
@@ -216,6 +231,7 @@
    "phone.appearance",
    "phone.clipboard",
    "phone.share",
+   "phone.apps",
    "phone.journal"
   ],
   "media-and-notifications": [

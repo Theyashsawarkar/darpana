@@ -15,6 +15,7 @@ from vyom import Plugin as Base
 
 from . import vim
 from .rpc import Client, RpcError
+from .views import apps as apps_view
 from .views import calls as calls_view
 from .views import devices as devices_view
 from .views import files as files_view
@@ -42,6 +43,7 @@ from .widgets import G, L, avatar, button, clear
 # keybind: Vyom/darpana leader:normal | Space g f | Go to the phone's files
 # keybind: Vyom/darpana leader:normal | Space g l | Go to the action log
 # keybind: Vyom/darpana leader:normal | Space g d | Go to the paired devices and their permissions
+# keybind: Vyom/darpana leader:normal | Space g a | Go to the apps that talk through ekatva, and which phones may reach each
 # keybind: Vyom/darpana leader:normal | Space y c | Copy the phone's clipboard to this laptop's
 # keybind: Vyom/darpana leader:normal | Space y p | Copy this laptop's clipboard to the phone
 # keybind: Vyom/darpana leader:normal | Space a p | Add a phone (shows the connect code: pairs a new phone, reconnects a paired one, any network)
@@ -53,9 +55,10 @@ from .widgets import G, L, avatar, button, clear
 RPC = Client()   # one connection for as long as Vyom runs
 
 TABS = [("over", "Home"), ("msgs", "Messages"), ("calls", "Calls"),
-        ("files", "Files"), ("log", "Log"), ("devices", "Devices")]
+        ("files", "Files"), ("log", "Log"), ("apps", "Apps"), ("devices", "Devices")]
 VIEWS = {"over": overview_view.Overview, "msgs": messages_view.Messages, "calls": calls_view.Calls,
-         "files": files_view.Files, "log": log_view.Log, "devices": devices_view.Devices}
+         "files": files_view.Files, "log": log_view.Log, "apps": apps_view.Apps,
+         "devices": devices_view.Devices}
 
 
 class Plugin(Base):
@@ -84,6 +87,8 @@ class Plugin(Base):
         self.look_laptop, self.look_phone, self.call = None, None, None
         self.threads, self.call_log, self.caps = None, None, None
         self.route = None   # the tunnel and LAN addresses (admin.link.watch)
+        self.apps = []      # this laptop's apps that talk through ekatva (apps.watch)
+        self.apps_state = {}   # what waits for an answer, and the routes allowed (apps.watch)
         self.phone_clip = None
         self.threads_at = self.calls_at = 0
         self.calls_problem = None
@@ -210,6 +215,13 @@ class Plugin(Base):
         self.look_laptop, self.look_phone = r
         self.refresh_views()
 
+    def on_apps(self, apps):
+        # An older service sends only the list of apps.
+        view = apps if isinstance(apps, dict) else {"apps": apps or []}
+        self.apps = view.get("apps") or []
+        self.apps_state = view
+        self.refresh_views()
+
     def on_devices(self, devices):
         was = self.online()
         self.devices = devices or []
@@ -283,6 +295,7 @@ class Plugin(Base):
             stop()
         self.stops = [
             self.rpc.subscribe("admin.devices.watch", self.on_devices),
+            self.rpc.subscribe("apps.watch", self.on_apps),
             self.rpc.subscribe("jyoti.watch", self.on_jyoti),
             self.rpc.subscribe("admin.calls.watch", self.on_call),
             self.rpc.subscribe("admin.link.watch", self.on_route),

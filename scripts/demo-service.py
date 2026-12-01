@@ -33,7 +33,41 @@ DEVICES = [{
 }]
 with open(os.path.join(HERE, "demo-capabilities.json")) as f:
     CAPS = json.load(f)
-DEVICES[0]["grants"] = list(CAPS["presets"]["everything-but-root"])
+DEVICES[0]["grants"] = list(CAPS["presets"]["everything-but-root"]) + ["app:nada"]
+
+# Apps through ekatva: made up.
+NADA_METHODS = [
+    {"name": "status", "why": "What the laptop is playing", "risk": "low", "log": False},
+    {"name": "play", "why": "Play and pause the laptop's music", "risk": "low", "log": True},
+    {"name": "queue", "why": "See and change the laptop's queue", "risk": "medium", "log": True},
+]
+APPS = [
+    {"id": "echo", "name": "Echo", "version": "1", "side": "laptop", "online": False, "granted": False,
+     "methods": [{"name": "say", "why": "Says back what you send", "risk": "low", "log": True}],
+     "events": [], "grantedTo": [], "seen": NOW - 2 * DAY},
+    {"id": "nada", "name": "nāda", "version": "0.4", "side": "laptop", "online": True, "granted": False,
+     "methods": NADA_METHODS,
+     "events": [{"name": "handoff", "why": "Continue what the phone was playing", "risk": "low", "log": True}],
+     "grantedTo": [PHONE_KEY], "seen": NOW - 5 * MIN},
+]
+PHONE_APPS = [
+    {"id": "nada", "name": "nāda", "version": "0.4", "side": "phone", "online": True, "granted": True,
+     "methods": [], "events": []},
+    {"id": "vagdevi", "name": "Vāgdevī", "version": "0.2", "side": "phone", "online": False, "granted": True,
+     "methods": [], "events": []},
+]
+
+APPS_VIEW = {
+    "apps": [{**a, "program": f"python3 ~/{a['id']}/bridge.py"} for a in APPS],
+    "requests": [{"id": "darshan", "name": "darshan", "version": "1", "program": "python3 ~/darshan/bridge.py",
+                  "at": NOW, "events": [],
+                  "methods": [{"name": "open", "why": "Open a document", "risk": "low", "log": True}]}],
+    "routeRequests": [{"id": "r1", "caller": "agent:claude", "callerName": "claude", "to": "phone:vagdevi",
+                       "toName": "Vāgdevī", "method": "addBook", "why": "Add a book", "risk": "low",
+                       "files": [{"name": "Monsoon Letters.epub", "size": 412000}], "at": NOW}],
+    "refused": ["oldtool"],
+    "routes": [{"caller": "agent:claude", "to": "laptop:nada", "at": NOW - DAY}],
+}
 
 PEOPLE = [("Asha Verma", "+91 90000 10001"), ("Dev Malhotra", "+91 90000 10002"),
           ("Meera Iyer", "+91 90000 10003"), ("Rohan", "+91 90000 10004"), ("Mom", "+91 90000 10005"),
@@ -118,6 +152,8 @@ def answer(path, inp):
     if path == "admin.pair.start":   # a made-up code: no real key or token
         return {"uri": "ekatva://pair?v=1&k=demo-laptop-key&t=demo-token&n=vayu&lan=192.168.1.7:47100&url="
                 + TUNNEL, "expires": int(time.time() * 1000) + 2 * MIN, "lan": ROUTE["lan"], "url": TUNNEL}
+    if path == "apps.phone":
+        return PHONE_APPS
     if path == "admin.log.check":
         return [{"host": "self", "name": "vayu", "seq": ENTRIES[-1]["seq"], "problem": None},
                 {"host": PHONE_KEY, "name": "Pixel 8", "seq": 640, "problem": None}]
@@ -148,7 +184,7 @@ ROUTE = {"url": TUNNEL, "lan": ["192.168.1.7:47100"],
 def subscription(path):
     """The first (and, in the demo, only) value a watch sends."""
     return {"admin.devices.watch": DEVICES, "jyoti.watch": STATE["jyoti"], "admin.calls.watch": None,
-            "admin.pair.pending": None, "admin.link.watch": ROUTE}.get(path)
+            "admin.pair.pending": None, "admin.link.watch": ROUTE, "apps.watch": APPS_VIEW}.get(path)
 
 
 # ---------------------------------------------------------------- WebSocket

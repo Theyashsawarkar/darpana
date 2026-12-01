@@ -73,6 +73,7 @@ Vyom's vim keys work too: `?` and `Space ?` list every key, `Space Space` is the
 | `Space g f` | Go to the phone's files |
 | `Space g l` | Go to the action log |
 | `Space g d` | Go to the paired devices and their permissions |
+| `Space g a` | Go to the apps that talk through ekatva, and which phones may reach each |
 | `Space y c` | Copy the phone's clipboard to this laptop's |
 | `Space y p` | Copy this laptop's clipboard to the phone |
 | `Space a p` | Add a phone (shows the connect code: pairs a new phone, reconnects a paired one, any network) |

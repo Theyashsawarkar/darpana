@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- Fixed: the scrollbar covered the last button of a row (Calls' call back, Log's Undo) when hovered. Every list keeps a gutter for it now.
+- Fixed: Files opened straight from `ekatva window files` (or before the phone was known to be online) stayed on *Loading…*; it loads as soon as the phone is there.
 - **Jyoti's card shows the mandala** (Home): the bar's diya ringed by petals (none lit, two rings, three), the same drawing as ekatva's phone tile (`assets/jyoti/mandala-*.svg`, from ekatva's `scripts/jyoti-art.mjs`). The card's tint, label and chosen level take the diya's colours, sky and kesari (`@jyoti-akhanda`, `@jyoti-nanda`).
+- **Apps** (`Space g a`): the Vayu apps that talk through ekatva. This laptop's (running or not, each one's methods and events with why it wants them and how risky they are), a switch per paired phone for whether it may reach that app (it sets ekatva's `apps` and `app:<id>` grants, and takes only the app's own off), **Unlink**, the program that linked it, and the phone's own apps (the ones linked in ekatva on the phone). What waits for an answer is at the top: an app **asking to link** (Accept or Refuse; once accepted it is linked for good and your phones may use it), and a **route** (an app or agent wanting to use another app: Allow always, Just this once, Refuse; a high-risk one is asked every time). Every answer asks once more. Routes allowed and apps refused can be taken back. Needs ekatva's `apps.watch` and the calls beside it.
+- The demo service has made-up apps (nāda running and reachable, Echo not running) and ekatva's current capabilities.
 - **Jyoti's flame** (Home): the flame alone, in three layers with flying sparks: at dusk for Śānta (its colour drained to lilacs), blue for Akhaṇḍa, bright red for Nandādīpa. Vectors, drawn at the size shown, so it's sharp; the same flame as ekatva's phone app (`assets/jyoti/`, written by ekatva's `scripts/jyoti-art.mjs`). The card's soft glow became a flat tint.
 - The demo service takes Jyoti's level from `DEMO_JYOTI` (off, on, high), for screenshots.
 - **From anywhere**, on Devices: whether phones can reach this laptop from any network through ekatva's tunnel, coloured by what it means (green Open, yellow Opening, red Off when `cloudflared` isn't installed), with the tunnel's address. Needs ekatva's `admin.link.watch`.

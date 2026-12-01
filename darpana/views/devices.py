@@ -68,7 +68,9 @@ class Devices(View):
         if not self.changed("all", p.devices, p.caps, self.sel, self.pairing, self.pending, self.offer,
                             getattr(self, "qr", None), self.preset, route.get("tunnel")):
             return
-        self.draw_reach(route.get("tunnel"))
+        # Not while you edit it: a redraw would drop what you typed.
+        if not getattr(self, "editing", False):
+            self.draw_reach(route.get("tunnel"))
         clear(self.devs)
         for d in p.devices:
             b = Gtk.Button()
@@ -124,8 +126,9 @@ class Devices(View):
         head.append(L("From anywhere", "ek-row-t", xalign=0, hexpand=True))
         state = (t or {}).get("state")
         kind = (t or {}).get("kind", "cloudflared")
+        how = (t or {}).get("hostname") if kind == "named" else kind
         if state == "up":
-            pill, tone, sub = "Open", "green", f"Phones reach this laptop from any network, through {kind}"
+            pill, tone, sub = "Open", "green", f"Phones reach this laptop from any network, through {how}"
             dot.add_css_class("ok")
         elif state == "starting":
             pill, tone, sub = "Opening", "yellow", (t.get("problem") or "Opening the tunnel") + "…"
@@ -147,6 +150,59 @@ class Devices(View):
         if state == "up" and t.get("url"):
             host = t["url"].removeprefix("wss://")
             self.reach.append(ellipsized(host, "ek-mono", "ek-reach-url"))
+        if getattr(self, "editing", False):
+            self.reach.append(self.tunnel_form(t or {}))
+        elif t is not None:
+            b = button("Change the address", self.edit_tunnel, "soft")
+            b.set_halign(Gtk.Align.START)
+            b.set_margin_top(4)
+            self.reach.append(b)
+
+    # ------------------------------------------------- the address from anywhere
+    def edit_tunnel(self):
+        self.editing = True
+        self.draw_reach((self.p.route or {}).get("tunnel"))
+
+    def tunnel_form(self, t):
+        """Your own domain (a Cloudflare tunnel you made), a free quick tunnel, or none."""
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=6)
+        named = Gtk.CheckButton(label="Your domain (a Cloudflare tunnel)")
+        quick = Gtk.CheckButton(label="A free quick tunnel (its address changes)", group=named)
+        off = Gtk.CheckButton(label="None: the same Wi-Fi only", group=named)
+        kind = t.get("kind", "cloudflared")
+        {"named": named, "none": off}.get(kind, quick).set_active(True)
+        host = Gtk.Entry(hexpand=True, placeholder_text="ekatva-tunnel.example.dev",
+                         text=t.get("hostname") or "")
+        name = Gtk.Entry(hexpand=True, placeholder_text="ekatva", text=t.get("name") or "ekatva")
+        for w in (named, host, L("The tunnel's name in Cloudflare", "ek-row-s", xalign=0), name, quick, off):
+            box.append(w)
+
+        def sync(*_):
+            host.set_sensitive(named.get_active())
+            name.set_sensitive(named.get_active())
+        named.connect("toggled", sync)
+        sync()
+        row = Gtk.Box(spacing=8)
+
+        def save():
+            k = "named" if named.get_active() else "none" if off.get_active() else "cloudflared"
+            inp = {"kind": k, "hostname": host.get_text().strip() or None,
+                   "name": name.get_text().strip() or "ekatva"}
+            if k == "named" and not inp["hostname"]:
+                self.p.say("Type your tunnel's address first", bad=True)
+                return
+            where = inp["hostname"] if k == "named" else ("a quick tunnel" if k == "cloudflared" else "nothing")
+            self.p.confirm(f"Reach this laptop from anywhere through {where}? Phones are told the new address now.",
+                           lambda: self.p.run(lambda: self.p.rpc.mutate("admin.link.set", inp), then=closed,
+                                              done="The address is changed"))
+
+        def closed(*_):
+            self.editing = False
+            self.draw_reach((self.p.route or {}).get("tunnel"))
+        row.append(button("Save", save, "ok"))
+        row.append(button("Cancel", closed, "soft"))
+        box.append(row)
+        return box
 
     def pick(self, key):
         self.sel = key
