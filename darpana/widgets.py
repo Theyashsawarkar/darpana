@@ -278,3 +278,85 @@ def matches(query, name, number):
     digits = "".join(c for c in q if c.isdigit())
     return bool(digits) and len(digits) == len(q.replace(" ", "").replace("+", "")) and \
         digits in "".join(c for c in (number or "") if c.isdigit())
+
+
+# ---------------------------------------------------------------- lists
+# Every list has a search (any words, any order, any case), a sort shown in a
+# menu beside it, and chips that filter; they combine. (2026-12-01 redesign.)
+
+def words_match(query, *hay):
+    """Every word of the search is somewhere in `hay`, in any order and case."""
+    words = (query or "").lower().split()
+    text = " ".join(str(h or "") for h in hay).lower()
+    return all(w in text for w in words)
+
+
+def sort_menu(options, on_change, what="Sort"):
+    """A menu of sorts beside a search: shows the one chosen. `options`:
+    [(key, label)]; on_change(key)."""
+    keys = [k for k, _ in options]
+    d = Gtk.DropDown.new_from_strings([label for _, label in options])
+    d.add_css_class("ek-drop")
+    d.set_valign(Gtk.Align.CENTER)
+    d.set_tooltip_text(what)
+    d.connect("notify::selected", lambda dd, _p: on_change(keys[dd.get_selected()]))
+    return d
+
+
+class Chips(Gtk.Box):
+    """Filter chips, one chosen at a time; a label can change (counts)."""
+
+    def __init__(self, options, on_change):
+        super().__init__(spacing=6)
+        self.add_css_class("ek-chips")
+        self.btn, self.value, self.cb = {}, options[0][0], on_change
+        for key, text in options:
+            b = Gtk.Button(label=text)
+            b.add_css_class("ek-filter")
+            b.connect("clicked", lambda _b, k=key: self.choose(k))
+            self.append(b)
+            self.btn[key] = b
+        self.paint()
+
+    def choose(self, key):
+        self.value = key
+        self.paint()
+        self.cb(key)
+
+    def paint(self):
+        for k, b in self.btn.items():
+            (b.add_css_class if k == self.value else b.remove_css_class)("on")
+
+    def label(self, key, text):
+        if self.btn[key].get_label() != text:
+            self.btn[key].set_label(text)
+
+
+def day_of(ms):
+    """A list's day heading: Today, Yesterday, Thursday, 12 Nov."""
+    if not ms:
+        return "Earlier"
+    lt, now = time.localtime(ms / 1000), time.localtime()
+    days = (time.mktime(now[:3] + (0, 0, 0) + now[6:]) - time.mktime(lt[:3] + (0, 0, 0) + lt[6:])) / 86400
+    if days < 0.5:
+        return "Today"
+    if days < 1.5:
+        return "Yesterday"
+    if days < 6.5:
+        return time.strftime("%A", lt)
+    return time.strftime("%-d %b", lt)
+
+
+def day_head(text):
+    return L(text.upper(), "ek-day", xalign=0)
+
+
+def fact(key, value, cls=""):
+    """A small tile: a word over a value (Calls this week · 5)."""
+    b = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+    b.add_css_class("ek-fact")
+    b.append(L(key, "ek-fact-k", xalign=0))
+    v = ellipsized(value, "ek-fact-v", *(cls.split() if cls else []))
+    b.append(v)
+    b.value = v
+    return b

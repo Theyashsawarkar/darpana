@@ -506,7 +506,13 @@ class Plugin(Base):
     def insert_target(self):
         # Space s asks for the search box, not the place's first box.
         want, self.want_insert = getattr(self, "want_insert", None), None
-        return want or super().insert_target()
+        if want:
+            return want
+        # A place may choose its own box for i (Calls: the keypad's number).
+        v = self.views.get(self.tab)
+        if v is not None and hasattr(v, "insert_target"):
+            return v.insert_target()
+        return super().insert_target()
 
     def tab_hints(self):
         v = self.views.get(self.tab)

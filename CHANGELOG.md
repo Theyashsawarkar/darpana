@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Calls, redesigned (C1)**: the history on the left by day (Today, Yesterday, the weekday), with a search (a name or digits, any words), a sort (newest, oldest, name, longest) and chips (all, missed with its count, incoming, outgoing); a row picks the person and its green button calls back. On the right, the person: their number, Call and Message (their conversation), this week's calls, the last one, how many missed, and every call with them. The keypad opens on `i` (or "Dial a number") in their place; what's typed there also finds people.
 - Fixed: the scrollbar covered the last button of a row (Calls' call back, Log's Undo) when hovered. Every list keeps a gutter for it now.
 - Fixed: Files opened straight from `ekatva window files` (or before the phone was known to be online) stayed on *Loading…*; it loads as soon as the phone is there.
 - **Jyoti's card shows the mandala** (Home): the bar's diya ringed by petals (none lit, two rings, three), the same drawing as ekatva's phone tile (`assets/jyoti/mandala-*.svg`, from ekatva's `scripts/jyoti-art.mjs`). The card's tint, label and chosen level take the diya's colours, sky and kesari (`@jyoti-akhanda`, `@jyoti-nanda`).
